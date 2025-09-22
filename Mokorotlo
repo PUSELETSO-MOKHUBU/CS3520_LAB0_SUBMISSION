@@ -1,0 +1,84 @@
+#
+#include <iostream>
+#using namespace std;
+#int main() {
+#    int n;
+#    cout << "Enter n: ";
+#   cin >> n;
+#
+#   // outer loop for rows
+#    for (int i = 1; i <= n; i++) {
+#        // print (n - i) spaces
+#       for (int j = 0; j < n - i; j++) {
+#           cout << " ";
+#       }
+#       // print i stars
+#        for (int k = 0; k < i; k++) {
+#            cout << "*";
+#        }
+#       // move to next line
+#        cout << endl;
+#    }
+#
+#    return 0;
+#}
+#
+.data
+prompt: .asciz "Enter n: "
+newline: .asciz "\n"
+star: .asciz "*"
+space: .asciz " "
+
+.text
+.globl main
+main:
+    # prompt user
+    la a0, prompt
+    li a7, 4
+    ecall
+
+    # read n
+    li a7, 5
+    ecall
+    mv s0, a0       # s0 = n
+
+    li s1, 1       # line counter i = 1
+
+outer_loop:
+    # check if i <= n
+    bgt s1, s0, end_program
+
+    # print (n - i) spaces
+    sub t0, s0, s1  # t0 = n - i
+    li t1, 0
+space_loop:
+    bge t1, t0, stars_part
+    la a0, space
+    li a7, 4
+    ecall
+    addi t1, t1, 1
+    j space_loop
+
+stars_part:
+    # print i stars
+    li t2, 0
+star_loop:
+    bge t2, s1, line_done
+    la a0, star
+    li a7, 4
+    ecall
+    addi t2, t2, 1
+    j star_loop
+
+line_done:
+    # print newline
+    la a0, newline
+    li a7, 4
+    ecall
+
+    addi s1, s1, 1     # i++
+    j outer_loop
+
+end_program:
+    li a7, 10
+    ecall
